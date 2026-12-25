@@ -1,0 +1,37 @@
+/* Liest den Text, den der Kurzbefehl aus Apple Health zusammenstellt. Aufbau: Zeilen mit # leiten einen Abschnitt ein,
+   darunter steht je Zeile ein Wert. Zeit- und Wertlisten gehören der Reihe nach zusammen:
+   #schritte zeit / #schritte wert / #schlaf start / #schlaf ende / #schlaf wert / #puls zeit / #puls wert / #gewicht zeit / #gewicht wert */
+const HEALTH=(()=>{
+ const MON={jan:1,feb:2,"mär":3,mar:3,maerz:3,apr:4,mai:5,may:5,jun:6,jul:7,aug:8,sep:9,okt:10,oct:10,nov:11,dez:12,dec:12},p2=n=>String(n).padStart(2,"0");
+ /* deutsch, englisch oder ISO → Date (Ortszeit), sonst null */
+ function zeit(s){s=String(s).replace(/[\u00a0\u202f\u2009]/g," ").trim().toLowerCase();let y,m,d,x;
+  if(x=s.match(/^(\d{4})-(\d\d)-(\d\d)/)){if(/t\d\d:\d\d.*(z|[+-]\d\d:?\d\d)$/.test(s)){const q=new Date(s.toUpperCase().replace(/([+-]\d\d)(\d\d)$/,"$1:$2"));return isNaN(q)?null:q}[,y,m,d]=x}
+  else if(x=s.match(/(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d\d)\b/))[,d,m,y]=x;
+  else if(x=s.match(/(\d{1,2})\.?\s+([a-zä]{3})[a-zä]*\.?,?\s+(\d{4})/)){d=x[1];m=MON[x[2]];y=x[3]}
+  else if(x=s.match(/([a-zä]{3})[a-zä]*\.?\s+(\d{1,2}),?\s+(\d{4})/)){m=MON[x[1]];d=x[2];y=x[3]}
+  else if(x=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d\d)\b/))[,m,d,y]=x;
+  if(!m||!d||!y)return null;y=+y<100?2000+ +y:+y;const t=s.match(/(\d{1,2}):(\d\d)(?::(\d\d))?\s*(am|pm)?/);let H=t?+t[1]:0;if(t&&t[4])H=H%12+(t[4]==="pm"?12:0);
+  const q=new Date(y,m-1,+d,H,t?+t[2]:0,t&&t[3]?+t[3]:0);return isNaN(q)||q.getMonth()!==m-1?null:q}
+ /* ganz: Tausenderpunkte oder -kommas sind bei Schritten keine Nachkommastellen */
+ function zahl(s,ganz){const x=String(s).replace(/[\u00a0\u202f\u2009']/g," ").match(/-?\d[\d.,]*(?: \d{3}(?!\d))*/);if(!x)return NaN;let t=x[0].replace(/ /g,"").replace(/[.,]$/,"");const a=t.lastIndexOf("."),b=t.lastIndexOf(",");
+  if(a>=0&&b>=0)t=a>b?t.replace(/,/g,""):t.replace(/\./g,"").replace(",",".");else if(ganz&&/^\d{1,3}([.,]\d{3})+$/.test(t))t=t.replace(/[.,]/g,"");else t=t.replace(",",".");return parseFloat(t)}
+ const tag=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+ const phase=s=>{s=s.toLowerCase();return/tief|deep/.test(s)?"tief":/rem/.test(s)?"rem":/kern|core|leicht/.test(s)?"kern":/wach|awake/.test(s)?"wach":/bett|bed/.test(s)?"bett":/schl[aä]f|asleep/.test(s)?"schlaf":""};
+ const NAME={schritte:"Schritte",schlaf:"Schlaf",puls:"Ruhepuls",gewicht:"Gewicht"};
+ function lies(text){const A={},tage={},fehler=[],gefunden={},T=d=>tage[d]||(tage[d]={});let k="";
+  for(const z of String(text).split(/\r?\n/)){const s=z.trim(),x=s.match(/^#\s*(\w+)\s+(\w+)/);if(x){k=(x[1]+" "+x[2]).toLowerCase();A[k]=A[k]||[]}else if(s&&k&&s[0]!=="(")A[k].push(s)}
+  if(!Object.keys(A).length)return{tage,gefunden,fehler:["Der Text enthält keine Abschnitte mit #. Bitte die Vorlage noch einmal einfügen."]};
+  const paare=(n,...F)=>{const L=F.map(f=>A[n+" "+f]||[]);if(!L.some(x=>x.length)){if(F.some(f=>A[n+" "+f]))fehler.push(`${NAME[n]}: keine Werte erhalten. Darf der Kurzbefehl das in Health lesen?`);return[]}
+   if(L.some(x=>x.length!==L[0].length)){fehler.push(`${NAME[n]}: Es kamen unterschiedlich viele Einträge an (${L.map((x,i)=>`${x.length} ${F[i]}`).join(", ")}).`);return[]}return L[0].map((_,i)=>L.map(x=>x[i]))};
+  const einzeln=(n,feld,von,bis,ganz)=>{const S={};let schlecht="";for(const[z,w]of paare(n,"zeit","wert")){const d=zeit(z),v=zahl(w,ganz);if(!d||isNaN(v)){schlecht=schlecht||(!d?z:w);continue}if(v<von||v>bis)continue;const t=tag(d);(S[t]=S[t]||[]).push([+d,v])}
+   if(schlecht)fehler.push(`${NAME[n]}: „${schlecht.slice(0,40)}“ konnte ich nicht lesen.`);const N=Object.keys(S);for(const t of N)T(t)[feld]=feld==="st"?Math.round(Math.max(...S[t].map(x=>x[1]))):S[t].sort((a,b)=>a[0]-b[0]).at(-1)[1];if(N.length)gefunden[n]=N.length};
+  einzeln("schritte","st",1,2e5,true);einzeln("puls","rp",25,150);einzeln("gewicht","gw",30,250);
+  /* Schlaf: jede Minute zählt nur einmal, auch wenn iPhone und Watch beide etwas melden; Nacht gehört zum Tag des Aufwachens */
+  const N={},RANG={bett:1,schlaf:2,wach:3,kern:4,rem:5,tief:6};let schlecht="";
+  for(const[a,b,w]of paare("schlaf","start","ende","wert")){const x=zeit(a),y=zeit(b),p=phase(w);if(!x||!y||!p){schlecht=schlecht||(!x?a:!y?b:w);continue}if(y<=x||y-x>864e5)continue;const t=tag(new Date(+y+6*36e5)),M=N[t]=N[t]||new Map();
+   for(let i=Math.round(x/6e4);i<Math.round(y/6e4);i++)if((RANG[M.get(i)]||0)<RANG[p])M.set(i,p)}
+  if(schlecht)fehler.push(`Schlaf: „${schlecht.slice(0,40)}“ konnte ich nicht lesen.`);
+  let n=0;for(const t in N){const L=[...N[t]].sort((a,b)=>a[0]-b[0]),ist=x=>x[1]!=="bett"&&x[1]!=="wach",a=L.findIndex(ist);if(a<0)continue;const e=L.findLastIndex(ist),z={tief:0,rem:0,kern:0,schlaf:0,wach:0};for(const x of L.slice(a,e+1))if(x[1] in z)z[x[1]]++;
+   T(t).sl={m:z.tief+z.rem+z.kern+z.schlaf,tief:z.tief,rem:z.rem,kern:z.kern,wach:z.wach};n++}
+  if(n)gefunden.schlaf=n;return{tage,gefunden,fehler}}
+ return{lies,zeit,zahl,NAME}})();
