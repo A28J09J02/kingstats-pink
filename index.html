@@ -50,7 +50,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 -apple-sy
 #page{height:100%;display:flex;flex-direction:column}
 #phone{position:relative;flex:1;width:100%;max-width:430px;margin:0 auto;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
 @media(min-width:600px){#phone{flex:0 1 860px;width:430px;margin:14px auto 18px;border-radius:38px;box-shadow:0 0 0 9px #19161c,0 24px 60px #0005}}
-main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:env(safe-area-inset-top,0px) 14px 28px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 28px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
 button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}:focus-visible{outline:3px solid var(--b);outline-offset:2px}
 h1{margin:0;font-size:30px;line-height:1.1;font-weight:650;letter-spacing:-.02em}h2{margin:26px 4px 10px;font-size:20px;line-height:1.2;font-weight:650}h3{margin:0;font-size:18px;line-height:1.25;font-weight:700}p{margin:0}
 .kopf{display:flex;justify-content:space-between;align-items:center;padding:18px 4px 12px}.kopf p,.m{color:var(--mute)}.s{font-size:14px}
@@ -74,7 +74,7 @@ details{border-top:1px solid var(--line)}details:first-of-type{border-top:0}summ
 .sl{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:120px;align-items:end;margin-top:16px;text-align:center;font-size:13px;color:var(--mute)}.sl div{display:flex;flex-direction:column;justify-content:flex-end;height:100%}.sl i{display:block;border-radius:8px;background:light-dark(#b9b3e8,#5a5299);margin:3px 0 5px}.sl .h i{background:light-dark(#5a4bc4,#a79cff)}.sl .h{color:var(--ink);font-weight:700}
 .ph{display:flex;gap:3px;height:16px;margin:14px 0 10px}.ph i{border-radius:5px}
 .k2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.k2 .card{margin:0;padding:16px}
-#tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px))}#tabs button{min-height:52px;border:0;background:none;color:var(--mute);font-size:13px;font-weight:650;display:grid;place-items:center;align-content:center;gap:3px}#tabs button svg{width:25px;height:25px}#tabs [aria-current=page]{color:var(--acc)}
+#tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding:5px 6px calc(4px + var(--rand))}#tabs button{min-height:52px;border:0;background:none;color:var(--mute);font-size:13px;font-weight:650;display:grid;place-items:center;align-content:center;gap:3px}#tabs button svg{width:25px;height:25px}#tabs [aria-current=page]{color:var(--acc)}
 #dim{position:absolute;inset:0;background:#0007;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}#sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:20px 16px 28px;transform:translateY(102%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s;z-index:6}.auf #dim{opacity:1;pointer-events:auto}.auf #sheet{transform:none;visibility:visible}
 .sk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 6px}.sk h2{margin:0;font-size:24px}
 select,input:not([type=checkbox]){width:100%;min-height:52px;padding:0 14px;border:1.5px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);font:600 17px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}label.f{display:block;margin-top:14px;font-size:15px;font-weight:600}label.f :is(input,select){margin-top:6px}
@@ -82,7 +82,7 @@ input[type=checkbox]{appearance:none;flex:none;width:52px;height:32px;margin:0;b
 input[type=time]{width:104px!important;min-height:44px!important;padding:0 8px!important}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{min-height:44px;padding:0 14px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600}
 .fig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.fig button{padding:16px 2px 8px;border:2px solid transparent;border-radius:16px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600}.fig button[aria-pressed=true]{border-color:var(--acc)}.fig .kf{width:62px;height:70px;margin:0 auto 6px}.fig button:disabled{color:var(--mute)}.fig button:disabled .kf{opacity:.35;filter:grayscale(1)}
-#bote{position:absolute;left:0;right:0;bottom:74px;z-index:8;display:flex;align-items:flex-end;padding:60px 14px 10px 8px;pointer-events:none;opacity:0;transition:opacity .18s;background:linear-gradient(transparent,var(--bg) 60%)}#bote.on{opacity:1}#bote .kf{flex:none;width:76px;height:85px;transform:translateY(130%);transition:transform .2s}#bote.on .kf{transform:none;transition:transform .5s cubic-bezier(.25,1.5,.45,1)}
+#bote{position:absolute;left:0;right:0;bottom:calc(62px + var(--rand));z-index:8;display:flex;align-items:flex-end;padding:60px 14px 10px 8px;pointer-events:none;opacity:0;transition:opacity .18s;background:linear-gradient(transparent,var(--bg) 60%)}#bote.on{opacity:1}#bote .kf{flex:none;width:76px;height:85px;transform:translateY(130%);transition:transform .2s}#bote.on .kf{transform:none;transition:transform .5s cubic-bezier(.25,1.5,.45,1)}
 #bote p{position:relative;flex:1;margin:0 0 26px 8px;padding:13px 16px;border-radius:20px;background:#fff;color:#1b181f;font-weight:550;font-size:16px;line-height:1.35;min-height:48px;box-shadow:0 5px 22px #0003}#bote p::before{content:"";position:absolute;left:-9px;bottom:14px;border:10px solid transparent;border-left:0;border-right-color:#fff}
 .neu{padding:34px 8px}.neu .kf{width:150px;height:168px;margin:10px auto 18px}.neu label{text-align:left}.neu .btn{margin-top:20px}.neu h1{margin-bottom:10px}
 @media(max-width:360px){.ring{grid-template-columns:1fr 136px 1fr}.gr{font-size:28px}}
@@ -153,7 +153,10 @@ h2{font-size:16px;font-weight:650;letter-spacing:-.01em;margin:24px 2px 10px}h3{
 
 /* echte App: Ränder am iPhone, Anleitungen, Kamera */
 html{-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,.roh{-webkit-user-select:text;user-select:text}
-#toast{margin-top:env(safe-area-inset-top,0px)}#sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+/* --oben = Höhe von Uhr und Akku: Inhalt, Fenster und Hinweise beginnen erst darunter */
+:root{--oben:env(safe-area-inset-top,0px);--rand:max(env(safe-area-inset-bottom,0px),var(--unten,0px))}
+/* als App vom Homescreen meldet iOS die Höhe manchmal zu klein, dann bliebe unter der Leiste ein Streifen frei; --hoch und --unten misst rand.js */
+@media(display-mode:standalone){#page{height:max(100%,100vh,var(--hoch,0px))}}#phone{padding-top:var(--oben)}#toast{margin-top:var(--oben)}#sheet{max-height:min(92%,calc(100% - var(--oben) - 10px));padding-bottom:calc(16px + var(--rand))}
 a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}.btn:disabled{opacity:.6}
 textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);font:500 16px/1.4 ui-monospace,Menlo,monospace}
 .sch{margin:4px 0 14px;padding-left:22px;font-size:16px}.sch li{margin:12px 0;padding-left:4px}.sch li::marker{font-weight:650;color:var(--mute)}
@@ -161,7 +164,7 @@ textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radi
 .scan{height:auto;aspect-ratio:4/3;overflow:hidden}.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.scan i{inset:28% 12%}
 </style></head><body><div id="page">
 <div id="phone"><main id="main"></main><nav id="tabs" aria-label="Bereiche"></nav><div id="bote"></div><div id="dim"></div><section id="sheet" role="dialog" aria-label="Fenster"></section><div id="toast"></div></div></div>
-<script>const VERSION="25.12.2026, 23:08";
+<script>const VERSION="25.12.2026, 23:14";
 /* ---------- Ernährung: Rechenkern ----------
    Gemeinsam für das Dashboard und die iPhone-App (ernaehrung-app/kern.js ist eine Kopie dieser Datei –
    nach Änderungen beide gleich halten, test_ernaehrung.py prüft das).
@@ -773,6 +776,18 @@ function scan(v,box,msg,cb){const me={on:true};let st=null;const aus=()=>{me.on=
    if(!c){rv.width=cv.height;rv.height=cv.width;rx.setTransform(0,1,-1,0,rv.width,0);rx.drawImage(cv,0,0);rx.setTransform(1,0,0,1,0,0);try{c=await dec(rv)}catch(e){}}
    if(c&&me.on){aus();return cb(c)}setTimeout(tick,90)};tick()}
  catch(e){msg("Die Kamera ist nicht verfügbar. Du kannst die Nummer unten eintippen.")}})();return aus}
+
+/* Untere Leiste auf dem iPhone: größte gesehene Bildhöhe und größten Rand unten merken, weil iOS nach Tastatur oder App-Wechsel
+   zeitweise kleinere Werte meldet. Nur als App vom Homescreen, nie höher als der Bildschirm. */
+const RAND=(()=>{const an=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches,M={},vv=window.visualViewport,pr=document.createElement("div");
+ pr.style.cssText="position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";
+ const tippt=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"");let t;
+ function miss(){if(!an()||document.hidden||tippt()||!vv||vv.scale>1.01||Math.abs(vv.offsetTop)>.5)return;if(!pr.isConnected)document.body.append(pr);scrollTo(0,0);
+  const q=innerWidth>innerHeight,m=M[q]=M[q]||{h:0,s:0},hoch=(q?Math.min:Math.max)(screen.width,screen.height);m.h=Math.max(m.h,Math.min(vv.height,hoch));m.s=Math.max(m.s,pr.offsetHeight);
+  const st=document.documentElement.style;st.setProperty("--hoch",m.h+"px");st.setProperty("--unten",m.s+"px")}
+ const bald=ms=>{clearTimeout(t);t=setTimeout(miss,ms)};
+ vv?.addEventListener("resize",()=>bald(150));addEventListener("orientationchange",()=>bald(400));addEventListener("pageshow",()=>bald(60));addEventListener("focusout",()=>{setTimeout(()=>{if(!tippt())scrollTo(0,0)},120);bald(600)});document.addEventListener("visibilitychange",()=>bald(300));
+ return{miss,info:()=>`${Math.round(document.getElementById("page").offsetHeight)}/${innerHeight}/${screen.height}, ${getComputedStyle(document.getElementById("phone")).paddingTop}/${pr.offsetHeight}px`}})();
 </script><script>/* KingStats Pink: Heute, Training, Gesundheit. Rechnen: kern.js, Speichern: speicher.js, Apple Health: health.js, Suche: suche.js */
 {
 const $=i=>document.getElementById(i),h=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),n0=x=>Math.round(x).toLocaleString("de-DE"),n1=x=>(Math.round(x*10)/10).toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1}),
@@ -1041,7 +1056,7 @@ function profil(){auf("Profil",`<div class="card" style="padding:6px 18px">${li(
  <h2>Daten</h2><div class="card" style="padding:6px 18px">${li("zugang",`<span class="ic">${I("wieder")}</span>`,"Sicherung",stText())}${li("iph",`<span class="ic">${I("herz")}</span>`,"iPhone-Daten",Z.ein?`Zuletzt eingelesen: ${Z.ein}`:"Schritte, Schlaf, Puls und Gewicht")}${li("neuanf",`<span class="ic n">${I("zu")}</span>`,"Neu anfangen","Alle Einträge löschen")}</div>
  <h2>Design</h2><div class="seg">${[["klar","Klar"],["klarhell","Klar hell"]].map(([k,n])=>`<button data-a="look:${k}" aria-pressed="${S.look===k}">${n}</button>`).join("")}</div>
  <h2>Begleiter</h2><div class="card" style="padding:6px 18px"><div class="li"><span class="x"><b>Figur anzeigen</b><small>Aus: Hinweise kommen nur als Text</small></span><input type="checkbox" role="switch" id="figan" data-a="fig" ${S.fig?"checked":""} aria-label="Figur anzeigen"></div></div>${S.fig?`<div class="fig">${KF_FREI.map(k=>`<button data-a="art:${k}" aria-pressed="${S.art===k}">${bild("ruhe",{art:k})}${KF_ART[k].n}</button>`).join("")}</div>`:""}
- <p class="m s" style="margin:22px 4px 0">Lebensmittel: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), und Open Food Facts (ODbL). Stand der App: ${VERSION}</p>`)}
+ <p class="m s" style="margin:22px 4px 0">Lebensmittel: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), und Open Food Facts (ODbL). Stand der App: ${VERSION}. Bild: ${RAND.info()}</p>`)}
 /* Vorlage für die Text-Aktion im Kurzbefehl; Zeilen in Klammern werden beim Einlesen übergangen */
 const VORLAGE=`#schritte zeit
 (Schritte: Startdatum)
@@ -1196,6 +1211,9 @@ function neuAufbauen(){const y=$("main").scrollTop;aufbau();einZeit();mal();$("m
 DB.los({neu:neuAufbauen,frei:ruhig,stand(){if(ruhig()&&S.sz!=="neu"&&tab==="heute"){const y=$("main").scrollTop;mal();$("main").scrollTop=y}}});
 const seit=Date.now();document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const d=EK.day(new Date());if(ruhig()&&Date.now()-seit>6*36e5)return location.reload();if(d!==T&&ruhig()){T=d;km=kd="";neuAufbauen()}DB.sync();spaeter()});
 window.addEventListener("online",()=>DB.sync());
+/* neue Fassung da? Dann neu laden, sobald nichts offen ist; je Fassung nur ein Versuch */
+async function frisch(){if(location.protocol!=="https:")return;try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"";if(v&&v!==VERSION&&LS.get("neu","")!==v&&ruhig()){LS.set("neu",v);location.reload()}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)frisch()});setTimeout(frisch,4000);RAND.miss();
 aufbau();einZeit();mal();DB.sync();spaeter();setTimeout(gruss,1500);setTimeout(()=>SUCHE.lade(),2500);navigator.storage?.persist?.();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
 }

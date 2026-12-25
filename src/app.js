@@ -266,7 +266,7 @@ function profil(){auf("Profil",`<div class="card" style="padding:6px 18px">${li(
  <h2>Daten</h2><div class="card" style="padding:6px 18px">${li("zugang",`<span class="ic">${I("wieder")}</span>`,"Sicherung",stText())}${li("iph",`<span class="ic">${I("herz")}</span>`,"iPhone-Daten",Z.ein?`Zuletzt eingelesen: ${Z.ein}`:"Schritte, Schlaf, Puls und Gewicht")}${li("neuanf",`<span class="ic n">${I("zu")}</span>`,"Neu anfangen","Alle Einträge löschen")}</div>
  <h2>Design</h2><div class="seg">${[["klar","Klar"],["klarhell","Klar hell"]].map(([k,n])=>`<button data-a="look:${k}" aria-pressed="${S.look===k}">${n}</button>`).join("")}</div>
  <h2>Begleiter</h2><div class="card" style="padding:6px 18px"><div class="li"><span class="x"><b>Figur anzeigen</b><small>Aus: Hinweise kommen nur als Text</small></span><input type="checkbox" role="switch" id="figan" data-a="fig" ${S.fig?"checked":""} aria-label="Figur anzeigen"></div></div>${S.fig?`<div class="fig">${KF_FREI.map(k=>`<button data-a="art:${k}" aria-pressed="${S.art===k}">${bild("ruhe",{art:k})}${KF_ART[k].n}</button>`).join("")}</div>`:""}
- <p class="m s" style="margin:22px 4px 0">Lebensmittel: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), und Open Food Facts (ODbL). Stand der App: ${VERSION}</p>`)}
+ <p class="m s" style="margin:22px 4px 0">Lebensmittel: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut (CC BY 4.0), und Open Food Facts (ODbL). Stand der App: ${VERSION}. Bild: ${RAND.info()}</p>`)}
 /* Vorlage für die Text-Aktion im Kurzbefehl; Zeilen in Klammern werden beim Einlesen übergangen */
 const VORLAGE=`#schritte zeit
 (Schritte: Startdatum)
@@ -421,6 +421,9 @@ function neuAufbauen(){const y=$("main").scrollTop;aufbau();einZeit();mal();$("m
 DB.los({neu:neuAufbauen,frei:ruhig,stand(){if(ruhig()&&S.sz!=="neu"&&tab==="heute"){const y=$("main").scrollTop;mal();$("main").scrollTop=y}}});
 const seit=Date.now();document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const d=EK.day(new Date());if(ruhig()&&Date.now()-seit>6*36e5)return location.reload();if(d!==T&&ruhig()){T=d;km=kd="";neuAufbauen()}DB.sync();spaeter()});
 window.addEventListener("online",()=>DB.sync());
+/* neue Fassung da? Dann neu laden, sobald nichts offen ist; je Fassung nur ein Versuch */
+async function frisch(){if(location.protocol!=="https:")return;try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"";if(v&&v!==VERSION&&LS.get("neu","")!==v&&ruhig()){LS.set("neu",v);location.reload()}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)frisch()});setTimeout(frisch,4000);RAND.miss();
 aufbau();einZeit();mal();DB.sync();spaeter();setTimeout(gruss,1500);setTimeout(()=>SUCHE.lade(),2500);navigator.storage?.persist?.();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
 }
