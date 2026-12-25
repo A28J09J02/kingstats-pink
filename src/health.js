@@ -26,7 +26,7 @@ const HEALTH=(()=>{
   const paare=(n,...F)=>{const L=F.map(f=>A[n+" "+f]||[]);if(!L.some(x=>x.length)){if(F.some(f=>A[n+" "+f]))fehler.push(`${NAME[n]}: keine Werte erhalten. Darf der Kurzbefehl das in Health lesen?`);return[]}
    if(L.some(x=>x.length!==L[0].length)){fehler.push(`${NAME[n]}: Es kamen unterschiedlich viele Einträge an (${L.map((x,i)=>`${x.length} ${F[i]}`).join(", ")}).`);return[]}return L[0].map((_,i)=>L.map(x=>x[i]))};
   const einzeln=(n,feld,von,bis,ganz)=>{const S={};let schlecht="";for(const[z,w]of paare(n,"zeit","wert")){const d=zeit(z),v=zahl(w,ganz);if(!d||isNaN(v)){schlecht=schlecht||(!d?z:w);continue}if(v<von||v>bis)continue;const t=tag(d);(S[t]=S[t]||[]).push([+d,v])}
-   if(schlecht)fehler.push(`${NAME[n]}: „${schlecht.slice(0,40)}“ konnte ich nicht lesen.`);const N=Object.keys(S);for(const t of N)T(t)[feld]=feld==="st"?Math.round(Math.max(...S[t].map(x=>x[1]))):S[t].sort((a,b)=>a[0]-b[0]).at(-1)[1];if(N.length)gefunden[n]=N.length};
+   if(schlecht)fehler.push(`${NAME[n]}: „${schlecht.slice(0,40)}“ konnte ich nicht lesen.`);const N=Object.keys(S);for(const t of N)T(t)[feld]=feld==="st"?Math.round(Math.max(...S[t].map(x=>x[1]))):Math.round(S[t].sort((a,b)=>a[0]-b[0]).at(-1)[1]*10)/10;if(N.length)gefunden[n]=N.length};
   einzeln("schritte","st",1,2e5,true);einzeln("puls","rp",25,150);einzeln("gewicht","gw",30,250);
   /* Schlaf: jede Minute zählt nur einmal, auch wenn iPhone und Watch beide etwas melden; Nacht gehört zum Tag des Aufwachens */
   const N={},RANG={bett:1,schlaf:2,wach:3,kern:4,rem:5,tief:6};let schlecht="";

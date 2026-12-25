@@ -52,9 +52,10 @@ const DB=(()=>{
  async function eingang(){const L=(await liste("eingang")).filter(x=>/\.txt$/.test(x.name)).sort((a,b)=>a.name<b.name?-1:1),bis=LS.get("ein_bis","");
   for(const x of L.filter(x=>x.name>bis).slice(-20)){const t=await roh("eingang/"+x.name);if(t!=null)lies(t,"Kurzbefehl");LS.set("ein_bis",x.name)}
   const alt=L.filter(x=>x.name<=LS.get("ein_bis","")).slice(0,-28);for(const x of alt.slice(0,5))await loesche("eingang/"+x.name,x.sha,"Eingelesen")}
- /* Text aus Apple Health übernehmen: Schritte wachsen nur, beim Schlaf zählt die vollständigere Nacht, sonst der neue Wert */
- function lies(text,quelle){const E=HEALTH.lies(text),n={};for(const d in E.tage){const a=(D["h:"+d]||[])[1]||{},b=E.tage[d],o={...a};
-   for(const k in b)if(k==="st"||k==="km")o[k]=Math.max(a[k]||0,b[k]);else if(k==="sl")o.sl=a.sl&&a.sl.m>b.sl.m?a.sl:b.sl;else o[k]=b[k];if(setze("h:"+d,o))n[d]=1}
+ /* Text aus Apple Health übernehmen: der neue Wert zählt, damit sich falsche Schritte korrigieren lassen. Nur der älteste Tag
+    kann angeschnitten sein, dort zählt der größere. Beim Schlaf zählt die vollständigere Nacht */
+ function lies(text,quelle){const E=HEALTH.lies(text),n={},alt=Object.keys(E.tage).filter(d=>E.tage[d].st).sort()[0];for(const d in E.tage){const a=(D["h:"+d]||[])[1]||{},b=E.tage[d],o={...a};
+   for(const k in b)if(k==="st"&&d===alt)o[k]=Math.max(a[k]||0,b[k]);else if(k==="sl")o.sl=a.sl&&a.sl.m>b.sl.m?a.sl:b.sl;else o[k]=b[k];if(setze("h:"+d,o))n[d]=1}
   const ein={ts:Date.now(),quelle,text:text.slice(0,60000),gefunden:E.gefunden,fehler:E.fehler};LS.set("ein",ein);
   /* letzte Einlesung mit sichern, damit sich Lesefehler im privaten Repo nachsehen lassen (nur Text mit #-Abschnitten) */
   if(/^\s*#/m.test(text)&&setze("roh",{...ein,text:text.slice(0,20000)}))n.roh=1;if(Object.keys(n).length){sichern();bald()}nz=1;nimm();return E}
