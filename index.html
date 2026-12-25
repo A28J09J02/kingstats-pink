@@ -161,7 +161,7 @@ textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radi
 .scan{height:auto;aspect-ratio:4/3;overflow:hidden}.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.scan i{inset:28% 12%}
 </style></head><body><div id="page">
 <div id="phone"><main id="main"></main><nav id="tabs" aria-label="Bereiche"></nav><div id="bote"></div><div id="dim"></div><section id="sheet" role="dialog" aria-label="Fenster"></section><div id="toast"></div></div></div>
-<script>const VERSION="25.12.2026, 22:46";
+<script>const VERSION="25.12.2026, 23:08";
 /* ---------- Ernährung: Rechenkern ----------
    Gemeinsam für das Dashboard und die iPhone-App (ernaehrung-app/kern.js ist eine Kopie dieser Datei –
    nach Änderungen beide gleich halten, test_ernaehrung.py prüft das).
@@ -564,7 +564,9 @@ const DB=(()=>{
  /* Text aus Apple Health übernehmen: Schritte wachsen nur, beim Schlaf zählt die vollständigere Nacht, sonst der neue Wert */
  function lies(text,quelle){const E=HEALTH.lies(text),n={};for(const d in E.tage){const a=(D["h:"+d]||[])[1]||{},b=E.tage[d],o={...a};
    for(const k in b)if(k==="st"||k==="km")o[k]=Math.max(a[k]||0,b[k]);else if(k==="sl")o.sl=a.sl&&a.sl.m>b.sl.m?a.sl:b.sl;else o[k]=b[k];if(setze("h:"+d,o))n[d]=1}
-  LS.set("ein",{ts:Date.now(),quelle,text:text.slice(0,60000),gefunden:E.gefunden,fehler:E.fehler});if(Object.keys(n).length){sichern();bald()}nz=1;nimm();return E}
+  const ein={ts:Date.now(),quelle,text:text.slice(0,60000),gefunden:E.gefunden,fehler:E.fehler};LS.set("ein",ein);
+  /* letzte Einlesung mit sichern, damit sich Lesefehler im privaten Repo nachsehen lassen (nur Text mit #-Abschnitten) */
+  if(/^\s*#/m.test(text)&&setze("roh",{...ein,text:text.slice(0,20000)}))n.roh=1;if(Object.keys(n).length){sichern();bald()}nz=1;nimm();return E}
  /* alles löschen: Dateien leeren, Zeitmarke setzen, damit auch andere Geräte ihren alten Stand verwerfen */
  async function leeren(){while(laeuft)await new Promise(k=>setTimeout(k,200));laeuft=true;clearTimeout(t0);
   try{const jetzt=Date.now();if(token){const alt=await gh("daten/basis.json"),j=alt.status===404?null:await alt.json(),r=await gh("daten/basis.json",{method:"PUT",body:JSON.stringify({message:"Neu angefangen",content:b64e(JSON.stringify({v:1,reset:jetzt,d:{}})),...(j?{sha:j.sha}:{})})});
@@ -836,7 +838,7 @@ function flach(){const F={};if(S.sz==="neu")return F;F.p=S.p;F.set={look:S.look,
  for(const d in Z.gew)if(!(Z.h[d]&&Z.h[d].gw===Z.gew[d])||DB.wert("g:"+d)!=null)F["g:"+d]=Z.gew[d];return F}
 /* Krank-Tage merken, damit sie später nicht als ausgelassen gelten */
 const krankTage=()=>{if(Z.krank)for(let d=Z.krank.ab;d<=T;d=EK.add(d,1))Z.kt[d]=1};
-const save=()=>{if(S.sz!=="neu"){krankTage();DB.abgleich(flach(),k=>!k.startsWith("h:"))}};
+const save=()=>{if(S.sz!=="neu"){krankTage();DB.abgleich(flach(),k=>!k.startsWith("h:")&&k!=="roh")}};
 /* von Hand abgehakt; Kalorien sind aus Gewicht, Strecke und Dauer geschätzt */
 function akt(d,e){Z.acts=Z.acts.filter(a=>a.date!==d);Z.acts.push({date:d,t:e.t,n:e.n,i:e.i,km:e.km||0,min:e.min,kcal:kcalE(e,gwT()),bmr:0})}
 const gwT=()=>{const k=Object.keys(Z.gew).sort().slice(-7);return k.length?k.reduce((s,d)=>s+Z.gew[d],0)/k.length:S.p.w};

@@ -63,7 +63,7 @@ function flach(){const F={};if(S.sz==="neu")return F;F.p=S.p;F.set={look:S.look,
  for(const d in Z.gew)if(!(Z.h[d]&&Z.h[d].gw===Z.gew[d])||DB.wert("g:"+d)!=null)F["g:"+d]=Z.gew[d];return F}
 /* Krank-Tage merken, damit sie später nicht als ausgelassen gelten */
 const krankTage=()=>{if(Z.krank)for(let d=Z.krank.ab;d<=T;d=EK.add(d,1))Z.kt[d]=1};
-const save=()=>{if(S.sz!=="neu"){krankTage();DB.abgleich(flach(),k=>!k.startsWith("h:"))}};
+const save=()=>{if(S.sz!=="neu"){krankTage();DB.abgleich(flach(),k=>!k.startsWith("h:")&&k!=="roh")}};
 /* von Hand abgehakt; Kalorien sind aus Gewicht, Strecke und Dauer geschätzt */
 function akt(d,e){Z.acts=Z.acts.filter(a=>a.date!==d);Z.acts.push({date:d,t:e.t,n:e.n,i:e.i,km:e.km||0,min:e.min,kcal:kcalE(e,gwT()),bmr:0})}
 const gwT=()=>{const k=Object.keys(Z.gew).sort().slice(-7);return k.length?k.reduce((s,d)=>s+Z.gew[d],0)/k.length:S.p.w};

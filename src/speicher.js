@@ -55,7 +55,9 @@ const DB=(()=>{
  /* Text aus Apple Health übernehmen: Schritte wachsen nur, beim Schlaf zählt die vollständigere Nacht, sonst der neue Wert */
  function lies(text,quelle){const E=HEALTH.lies(text),n={};for(const d in E.tage){const a=(D["h:"+d]||[])[1]||{},b=E.tage[d],o={...a};
    for(const k in b)if(k==="st"||k==="km")o[k]=Math.max(a[k]||0,b[k]);else if(k==="sl")o.sl=a.sl&&a.sl.m>b.sl.m?a.sl:b.sl;else o[k]=b[k];if(setze("h:"+d,o))n[d]=1}
-  LS.set("ein",{ts:Date.now(),quelle,text:text.slice(0,60000),gefunden:E.gefunden,fehler:E.fehler});if(Object.keys(n).length){sichern();bald()}nz=1;nimm();return E}
+  const ein={ts:Date.now(),quelle,text:text.slice(0,60000),gefunden:E.gefunden,fehler:E.fehler};LS.set("ein",ein);
+  /* letzte Einlesung mit sichern, damit sich Lesefehler im privaten Repo nachsehen lassen (nur Text mit #-Abschnitten) */
+  if(/^\s*#/m.test(text)&&setze("roh",{...ein,text:text.slice(0,20000)}))n.roh=1;if(Object.keys(n).length){sichern();bald()}nz=1;nimm();return E}
  /* alles löschen: Dateien leeren, Zeitmarke setzen, damit auch andere Geräte ihren alten Stand verwerfen */
  async function leeren(){while(laeuft)await new Promise(k=>setTimeout(k,200));laeuft=true;clearTimeout(t0);
   try{const jetzt=Date.now();if(token){const alt=await gh("daten/basis.json"),j=alt.status===404?null:await alt.json(),r=await gh("daten/basis.json",{method:"PUT",body:JSON.stringify({message:"Neu angefangen",content:b64e(JSON.stringify({v:1,reset:jetzt,d:{}})),...(j?{sha:j.sha}:{})})});
