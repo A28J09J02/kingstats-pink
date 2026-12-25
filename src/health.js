@@ -33,7 +33,13 @@ const HEALTH=(()=>{
   for(const[a,b,w]of paare("schlaf","start","ende","wert")){const x=zeit(a),y=zeit(b),p=phase(w);if(!x||!y||!p){schlecht=schlecht||(!x?a:!y?b:w);continue}if(y<=x||y-x>864e5)continue;const t=tag(new Date(+y+6*36e5)),M=N[t]=N[t]||new Map();
    for(let i=Math.round(x/6e4);i<Math.round(y/6e4);i++)if((RANG[M.get(i)]||0)<RANG[p])M.set(i,p)}
   if(schlecht)fehler.push(`Schlaf: „${schlecht.slice(0,40)}“ konnte ich nicht lesen.`);
-  let n=0;for(const t in N){const L=[...N[t]].sort((a,b)=>a[0]-b[0]),ist=x=>x[1]!=="bett"&&x[1]!=="wach",a=L.findIndex(ist);if(a<0)continue;const e=L.findLastIndex(ist),z={tief:0,rem:0,kern:0,schlaf:0,wach:0};for(const x of L.slice(a,e+1))if(x[1] in z)z[x[1]]++;
-   T(t).sl={m:z.tief+z.rem+z.kern+z.schlaf,tief:z.tief,rem:z.rem,kern:z.kern,wach:z.wach};n++}
+  /* Pausen über 60 Minuten trennen Blöcke: der längste ist die Nacht, der Rest zählt als Nickerchen */
+  let n=0;const ist=p=>p&&p!=="bett"&&p!=="wach",B0={tief:"T",rem:"R",kern:"K",schlaf:"S",wach:"W"};
+  for(const t in N){const M=N[t],S=[...M.keys()].filter(i=>ist(M.get(i))).sort((a,b)=>a-b);if(!S.length)continue;const B=[[S[0],S[0],0]];
+   for(const i of S){let b=B.at(-1);if(i-b[1]>60)B.push(b=[i,i,0]);b[1]=i;b[2]++}
+   const H=B.reduce((a,b)=>b[2]>a[2]?b:a),z={tief:0,rem:0,kern:0,schlaf:0,wach:0};let V="",p0="",l=0,ww=0;
+   for(let i=H[0];i<=H[1]+1;i++){const p=i>H[1]?"":ist(M.get(i))?M.get(i):"wach";if(p){z[p]++;if(p==="wach"&&p0!=="wach")ww++}if(p!==p0){if(p0)V+=B0[p0]+l;p0=p;l=0}l++}
+   const[y,m,d]=t.split("-").map(Number),null0=Math.round(new Date(y,m-1,d)/6e4),nap=S.length-H[2];
+   T(t).sl={m:H[2],tief:z.tief,rem:z.rem,kern:z.kern,wach:z.wach,von:H[0]-null0,bis:H[1]+1-null0,ww,z:V,...(nap?{nap}:{})};n++}
   if(n)gefunden.schlaf=n;return{tage,gefunden,fehler}}
  return{lies,zeit,zahl,NAME}})();

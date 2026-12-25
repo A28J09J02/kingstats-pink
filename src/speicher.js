@@ -55,7 +55,7 @@ const DB=(()=>{
  /* Text aus Apple Health übernehmen: der neue Wert zählt, damit sich falsche Schritte korrigieren lassen. Nur der älteste Tag
     kann angeschnitten sein, dort zählt der größere. Beim Schlaf zählt die vollständigere Nacht */
  function lies(text,quelle){const E=HEALTH.lies(text),n={},alt=Object.keys(E.tage).filter(d=>E.tage[d].st).sort()[0];for(const d in E.tage){const a=(D["h:"+d]||[])[1]||{},b=E.tage[d],o={...a};
-   for(const k in b)if(k==="st"&&d===alt)o[k]=Math.max(a[k]||0,b[k]);else if(k==="sl")o.sl=a.sl&&a.sl.m>b.sl.m?a.sl:b.sl;else o[k]=b[k];if(setze("h:"+d,o))n[d]=1}
+   for(const k in b)if(k==="st"&&d===alt)o[k]=Math.max(a[k]||0,b[k]);else if(k==="sl")o.sl=a.sl&&a.sl.von!=null&&a.sl.m>b.sl.m?a.sl:b.sl;else o[k]=b[k];if(setze("h:"+d,o))n[d]=1}
   const ein={ts:Date.now(),quelle,text:text.slice(0,60000),gefunden:E.gefunden,fehler:E.fehler};LS.set("ein",ein);
   /* letzte Einlesung mit sichern, damit sich Lesefehler im privaten Repo nachsehen lassen (nur Text mit #-Abschnitten) */
   if(/^\s*#/m.test(text)&&setze("roh",{...ein,text:text.slice(0,20000)}))n.roh=1;if(Object.keys(n).length){sichern();bald()}nz=1;nimm();return E}
@@ -69,4 +69,6 @@ const DB=(()=>{
    if(!r.ok)throw new Error(r.status===401?"Der Schlüssel ist ungültig. Bitte noch einmal ganz kopieren.":r.status===404||r.status===403?"Der Schlüssel darf nicht auf kingstats-pink-daten zugreifen.":"GitHub antwortet mit "+r.status+".");
    const j=await r.json();if(!j.private)throw new Error("Das Daten-Repo ist öffentlich. Bitte erst auf privat stellen.");LS.set("token",token);for(const k in D)offen[datei(k)]=offen[datei(k)]||1;st.art="";return true}
   catch(e){token=alt;throw e instanceof TypeError?new Error("Keine Verbindung zu GitHub."):e}}
- return{get D(){return D},wert:k=>D[k]&&D[k][1],abgleich,sync,bald,lies,leeren,verbinde,nimm,st,roh,an:()=>!!token,trennen(){token="";LS.del("token");melde("aus")},offen:()=>Object.keys(offen).length,los(o){beiNeu=o.neu;frei=o.frei;beiStand=o.stand}}})();
+ /* Nächte aus einer älteren Fassung um Uhrzeiten und Verlauf ergänzen, solange der eingelesene Text noch da ist */
+ function nachlesen(){const R=D.roh&&D.roh[1];if(!R||!R.text||R.text.length>=2e4)return;const E=HEALTH.lies(R.text);let n=0;for(const d in E.tage){const a=(D["h:"+d]||[])[1],b=E.tage[d].sl;if(a&&a.sl&&a.sl.von==null&&b&&setze("h:"+d,{...a,sl:b}))n++}if(n){sichern();bald()}}
+ return{nachlesen,get D(){return D},wert:k=>D[k]&&D[k][1],abgleich,sync,bald,lies,leeren,verbinde,nimm,st,roh,an:()=>!!token,trennen(){token="";LS.del("token");melde("aus")},offen:()=>Object.keys(offen).length,los(o){beiNeu=o.neu;frei=o.frei;beiStand=o.stand}}})();
