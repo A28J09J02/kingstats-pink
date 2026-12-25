@@ -22,4 +22,8 @@ const KOERPER=(()=>{
  function schritt(o){const t=trend(o.P);if(t==null)return 0;const ab=-t;
   if(ab>Math.max(.6,o.plan*1.8))return o.summe<300?100:0;
   if(ab<o.plan*.4&&o.protokoll&&o.platz>=100)return o.summe>-200?-100:0;return 0}
- return{schlaf,fit,trend,schritt,GEW,mw}})();
+ /* Ist das Abnehmziel realistisch? o = {h: cm, w: jetzt, z: Ziel, tage, max: kg pro Woche}. art: ok, leicht (Zielgewicht zu niedrig für die Größe, Grenze BMI 20)
+    oder schnell; dazu Vorschläge: zMin = kleinstes sinnvolles Ziel, tage2 = nötige Tage, zBis = bis zum Datum erreichbar */
+ function abnehmen(o){const rest=Math.max(0,o.w-o.z),zMin=Math.ceil(20*(o.h/100)**2*2)/2;if(rest>0&&o.z<20*(o.h/100)**2)return{art:"leicht",zMin:Math.min(o.w,zMin)};
+  const rt=rest/Math.max(1,o.tage)*7;if(rt<=o.max+1e-9)return{art:"ok",rt};return{art:"schnell",rt,tage2:Math.ceil(rest/o.max*7),zBis:o.w-Math.floor(o.max*Math.max(0,o.tage)/7*2)/2}}
+ return{schlaf,fit,trend,schritt,abnehmen,GEW,mw}})();

@@ -11,4 +11,6 @@ const w=K.fit({...o,st:Array(7).fill(4286),einh:[2,4]}).wert;A.ok(w>65&&w<75,w);
 const P=(r,t=[0,7,14,21])=>t.map(d=>[d,75+r*d/7]),q={plan:.29,summe:0,protokoll:true,platz:300};
 A.ok(Math.abs(K.trend(P(-.3))+.3)<1e-9);A.equal(K.schritt({...q,P:P(-.3)}),0);A.equal(K.schritt({...q,P:P(0)}),-100);A.equal(K.schritt({...q,P:P(-.9)}),100);
 A.equal(K.schritt({...q,P:P(0),protokoll:false}),0);A.equal(K.schritt({...q,P:P(0),platz:60}),0);A.equal(K.schritt({...q,P:P(0),summe:-200}),0);A.equal(K.schritt({...q,P:P(-.9),summe:300}),0);
-A.equal(K.schritt({...q,P:P(0,[0,3,6,9])}),0);A.equal(K.schritt({...q,P:P(0,[0,10,20])}),0);console.log("Körper-Werte: ok");
+A.equal(K.schritt({...q,P:P(0,[0,3,6,9])}),0);A.equal(K.schritt({...q,P:P(0,[0,10,20])}),0);/* Ziel prüfen; jeder Vorschlag muss selbst bestehen */
+const z={h:168,w:75,z:69,tage:148,max:.45};A.equal(K.abnehmen(z).art,"ok");let v=K.abnehmen({...z,tage:42});A.equal(v.art,"schnell");A.equal(K.abnehmen({...z,tage:v.tage2}).art,"ok");A.equal(K.abnehmen({...z,tage:42,z:v.zBis}).art,"ok");v=K.abnehmen({...z,z:54});A.equal(v.art,"leicht");A.notEqual(K.abnehmen({...z,z:v.zMin}).art,"leicht");A.equal(K.abnehmen({...z,z:75}).rt,0);
+console.log("Körper-Werte: ok");
