@@ -1,5 +1,5 @@
 /* Liest den Text, den der Kurzbefehl aus Apple Health zusammenstellt. Aufbau: Zeilen mit # leiten einen Abschnitt ein,
-   darunter steht je Zeile ein Wert. Zeit- und Wertlisten gehören der Reihe nach zusammen:
+   darunter steht je Zeile ein Wert. Zeit- und Wertlisten gehören der Reihe nach zusammen, Zeilen in Klammern sind Platzhalter und zählen nicht:
    #schritte zeit / #schritte wert / #schlaf start / #schlaf ende / #schlaf wert / #puls zeit / #puls wert / #gewicht zeit / #gewicht wert */
 const HEALTH=(()=>{
  const MON={jan:1,feb:2,"mär":3,mar:3,maerz:3,apr:4,mai:5,may:5,jun:6,jul:7,aug:8,sep:9,okt:10,oct:10,nov:11,dez:12,dec:12},p2=n=>String(n).padStart(2,"0");
@@ -18,8 +18,10 @@ const HEALTH=(()=>{
  const tag=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
  const phase=s=>{s=s.toLowerCase();return/tief|deep/.test(s)?"tief":/rem/.test(s)?"rem":/kern|core|leicht/.test(s)?"kern":/wach|awake/.test(s)?"wach":/bett|bed/.test(s)?"bett":/schl[aä]f|asleep/.test(s)?"schlaf":""};
  const NAME={schritte:"Schritte",schlaf:"Schlaf",puls:"Ruhepuls",gewicht:"Gewicht"};
+ /* Überschriften auch dann verstehen, wenn die Beschreiben-Funktion sie leicht umbenannt hat */
+ const feld=(n,f)=>{n=/^schritt/.test(n)?"schritte":/^schlaf/.test(n)?"schlaf":/puls|herz/.test(n)?"puls":/^gewicht/.test(n)?"gewicht":n;f=/^wert/.test(f)?"wert":/^end/.test(f)?"ende":/^(start|zeit|dat)/.test(f)?n==="schlaf"?"start":"zeit":f;return n+" "+f};
  function lies(text){const A={},tage={},fehler=[],gefunden={},T=d=>tage[d]||(tage[d]={});let k="";
-  for(const z of String(text).split(/\r?\n/)){const s=z.trim(),x=s.match(/^#\s*(\w+)\s+(\w+)/);if(x){k=(x[1]+" "+x[2]).toLowerCase();A[k]=A[k]||[]}else if(s&&k&&s[0]!=="(")A[k].push(s)}
+  for(const z of String(text).split(/\r?\n/)){const s=z.trim(),x=s.match(/^#+\s*([a-zäöü]+)[\s_:-]+([a-zäöü]+)/i);if(x){k=feld(x[1].toLowerCase(),x[2].toLowerCase());A[k]=A[k]||[]}else if(s&&k&&!/^[([]/.test(s))A[k].push(s)}
   if(!Object.keys(A).length)return{tage,gefunden,fehler:["Der Text enthält keine Abschnitte mit #. Bitte die Vorlage noch einmal einfügen."]};
   const paare=(n,...F)=>{const L=F.map(f=>A[n+" "+f]||[]);if(!L.some(x=>x.length)){if(F.some(f=>A[n+" "+f]))fehler.push(`${NAME[n]}: keine Werte erhalten. Darf der Kurzbefehl das in Health lesen?`);return[]}
    if(L.some(x=>x.length!==L[0].length)){fehler.push(`${NAME[n]}: Es kamen unterschiedlich viele Einträge an (${L.map((x,i)=>`${x.length} ${F[i]}`).join(", ")}).`);return[]}return L[0].map((_,i)=>L.map(x=>x[i]))};

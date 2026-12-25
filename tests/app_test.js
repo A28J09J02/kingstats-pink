@@ -26,7 +26,7 @@ async function api(rt){const q=rt.request(),u=new URL(q.url()),p=decodeURICompon
   /* verbinden und hochladen, erst mit Konflikt */
   await cl('zugang');await g.bild('06-zugang');konflikt=1;await anmelden(g);await ruhe(g);A.ok(repo['daten/basis.json']&&repo['daten/2026-12.json']);console.log('Hochladen mit Konflikt: ok');
   /* Health aus der Zwischenablage */
-  await cl('profil');await g.bild('07-profil');await cl('iph');await g.bild('08-iphone');
+  await cl('profil');await g.bild('07-profil');await cl('iph');await g.bild('08-iphone');await cl('kopier:prompt');A.match(await p.evaluate(()=>navigator.clipboard.readText()),/^Erstelle einen Kurzbefehl.*Zwischenablage\.$/s);
   const H=['#schritte zeit','26.12.2026, 00:00','25.12.2026, 00:00','24.12.2026, 00:00','#schritte wert','3.210','8.432','6.100','#schlaf start','25. Dez. 2026 um 23:00','26. Dez. 2026 um 01:00','26. Dez. 2026 um 02:00','#schlaf ende','26. Dez. 2026 um 01:00','26. Dez. 2026 um 02:00','26. Dez. 2026 um 06:30','#schlaf wert','Kern','Tief','REM','#puls zeit','25.12.2026, 08:00','#puls wert','58','#gewicht zeit','#gewicht wert'].join('\n');
   await p.evaluate(t=>navigator.clipboard.writeText(t),H);await cl('einf');await p.waitForFunction(()=>/Eingelesen/.test(document.querySelector('#sheet').textContent));await g.bild('09-eingelesen');A.match(await txt('#sheet'),/Gewicht: keine Werte/);
   await cl('zu');await cl('tab:gesund');await w(300);A.match(await txt('#main'),/7 Std 30 Min/);A.match(await txt('#main'),/11\.642|3\.210/);await g.bild('10-gesund');await cl('schritte');await g.bild('11-schritte');await cl('zu');await ruhe(g);

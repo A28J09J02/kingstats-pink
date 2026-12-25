@@ -37,3 +37,5 @@ Schlafend
 #gewicht wert
 74,2 kg`;const R=H.lies(T);A.equal(R.tage["2026-12-25"].st,8432);A.deepEqual(R.tage["2026-12-25"].sl.m,450);
 A.equal(R.tage["2026-12-25"].sl.wach,10);A.equal(R.tage["2026-12-20"].gw,74.2);console.log("Health-Text: ok");
+/* Überschriften, die leicht anders heißen, und stehen gebliebene Platzhalter */
+const V=H.lies("## Schritte Startdatum:\n25.12.2026, 00:00\n#Schritte_Wert\n8.432\n#Schlaf Startdatum\n[Startdatum des Schlafs aus 2]\n#Ruheherzfrequenz Zeit\n25.12.2026, 08:00\n#Ruheherzfrequenz Werte\n58");A.equal(V.tage["2026-12-25"].st,8432);A.equal(V.tage["2026-12-25"].rp,58);A.ok(!V.tage["2026-12-25"].sl);
