@@ -127,3 +127,4 @@ textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radi
 .zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bs .eins{grid-template-columns:1fr}.bs .tg7{grid-template-columns:repeat(4,1fr)}.bs .tg7 label{padding:0 10px;gap:8px}.bs label{line-height:1.25}
 .zp p{margin:10px 4px 0;font-size:15px;line-height:1.4}.zp.g p{color:var(--g)}.zp.y p{color:var(--y)}.zp div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.zp .btn{flex:1 1 140px;margin:0;padding:0 10px}input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}
+.nt{margin:4px 4px 8px;min-height:32px}
