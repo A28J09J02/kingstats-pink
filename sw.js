@@ -8,3 +8,7 @@ self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method
   const netz=fetch(nav?new Request(r.url,{cache:"no-cache"}):r).then(x=>{if(x.ok)c.put(key,x.clone());return x});
   if(!nav&&hit){netz.catch(()=>{});return hit}if(!hit)return netz;
   return Promise.race([netz,new Promise(k=>setTimeout(k,3000,hit))]).catch(()=>hit)})())});
+/* Mitteilungen vom Daten-Repo; antippen öffnet die App oder holt sie nach vorn */
+self.addEventListener("push",e=>{let d={};try{d=e.data.json()}catch(x){}
+ e.waitUntil(self.registration.showNotification(String(d.title||"KingStats"),{body:String(d.body||""),icon:"icon-180.png",tag:String(d.tag||"kingstats"),renotify:true}))});
+self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(L=>L.length?L[0].focus():self.clients.openWindow("./")))});

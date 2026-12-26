@@ -3,7 +3,7 @@
 Einfache App für Essen, Training und Gesundheit (Web-App für den iPhone-Homescreen). Hier liegt nur der Code, alle persönlichen Daten liegen auf dem Gerät und in einem privaten Repo.
 
 - `src/`: Quelltext. `python3 bau.py` baut daraus `index.html` (nicht von Hand ändern).
-- `src/speicher.js`: Einträge lokal und im privaten Daten-Repo, `src/health.js`: Text aus dem Kurzbefehl lesen, `src/suche.js`: Lebensmittelsuche.
+- `src/speicher.js`: Einträge lokal und im privaten Daten-Repo, `src/health.js`: Text aus dem Kurzbefehl lesen, `src/suche.js`: Lebensmittelsuche, `src/melden.js`: Mitteilungen (verschickt werden sie im privaten Daten-Repo).
 - `daten/`: öffentliche Lebensmitteldaten.
 - Tests: `node tests/health_test.js` und `NODE_PATH=$(npm root -g) node tests/app_test.js` (braucht Playwright).
 - Zugangsschlüssel gehören nie in dieses Repo. Die App speichert ihn nur auf dem Gerät.

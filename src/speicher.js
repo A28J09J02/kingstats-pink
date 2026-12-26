@@ -50,8 +50,8 @@ const DB=(()=>{
   laeuft=false;if(wieder){wieder=false;bald()}}
  /* Kurzbefehl legt Health-Daten als eingang/<Zeit>.txt ab; nur neue lesen, von den eingelesenen bleiben die 28 neuesten */
  async function eingang(){const L=(await liste("eingang")).filter(x=>/\.txt$/.test(x.name)).sort((a,b)=>a.name<b.name?-1:1),bis=LS.get("ein_bis","");
-  for(const x of L.filter(x=>x.name>bis).slice(-20)){const t=await roh("eingang/"+x.name);if(t!=null)lies(t,"Kurzbefehl");LS.set("ein_bis",x.name)}
-  const alt=L.filter(x=>x.name<=LS.get("ein_bis","")).slice(0,-28);for(const x of alt.slice(0,5))await loesche("eingang/"+x.name,x.sha,"Eingelesen")}
+  for(const x of L.filter(x=>x.name>bis).slice(-3)){const t=await roh("eingang/"+x.name);if(t!=null)lies(t,"Kurzbefehl");LS.set("ein_bis",x.name)}
+  const alt=L.filter(x=>x.name<=LS.get("ein_bis","")).slice(0,-28);for(const x of alt.slice(0,15))await loesche("eingang/"+x.name,x.sha,"Eingelesen")}
  /* Text aus Apple Health übernehmen: der neue Wert zählt, damit sich falsche Schritte korrigieren lassen. Nur der älteste Tag
     kann angeschnitten sein, dort zählt der größere. Beim Schlaf zählt die vollständigere Nacht */
  function lies(text,quelle){const E=HEALTH.lies(text),n={},alt=Object.keys(E.tage).filter(d=>E.tage[d].st).sort()[0];for(const d in E.tage){const a=(D["h:"+d]||[])[1]||{},b=E.tage[d],o={...a};
@@ -71,4 +71,4 @@ const DB=(()=>{
   catch(e){token=alt;throw e instanceof TypeError?new Error("Keine Verbindung zu GitHub."):e}}
  /* Nächte aus einer älteren Fassung um Uhrzeiten und Verlauf ergänzen, solange der eingelesene Text noch da ist */
  function nachlesen(){const R=D.roh&&D.roh[1];if(!R||!R.text||R.text.length>=2e4)return;const E=HEALTH.lies(R.text);let n=0;for(const d in E.tage){const a=(D["h:"+d]||[])[1],b=E.tage[d].sl;if(a&&a.sl&&a.sl.von==null&&b&&setze("h:"+d,{...a,sl:b}))n++}if(n){sichern();bald()}}
- return{nachlesen,get D(){return D},wert:k=>D[k]&&D[k][1],abgleich,sync,bald,lies,leeren,verbinde,nimm,st,roh,an:()=>!!token,trennen(){token="";LS.del("token");melde("aus")},offen:()=>Object.keys(offen).length,los(o){beiNeu=o.neu;frei=o.frei;beiStand=o.stand}}})();
+ return{kopf:()=>token?"Bearer "+token:"",setze(k,v){if(setze(k,v)){sichern();bald()}},async lege(p,t){const a=await gh(p),r=await gh(p,{method:"PUT",body:JSON.stringify({message:"Test",content:b64e(t),...(a.ok?{sha:(await a.json()).sha}:{})})});if(!r.ok)throw new Error("Das hat nicht geklappt ("+r.status+")")},nachlesen,get D(){return D},wert:k=>D[k]&&D[k][1],abgleich,sync,bald,lies,leeren,verbinde,nimm,st,roh,an:()=>!!token,trennen(){token="";LS.del("token");melde("aus")},offen:()=>Object.keys(offen).length,los(o){beiNeu=o.neu;frei=o.frei;beiStand=o.stand}}})();
