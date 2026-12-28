@@ -4,7 +4,7 @@ const MELD=(()=>{const id=()=>{let i=LS.get("geraet","");if(!i)LS.set("geraet",i
  const b=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
  const geht=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
  const anm=async()=>{const w=await navigator.serviceWorker.getRegistration();return w?w.pushManager.getSubscription():null};
- async function ein(){if(await Notification.requestPermission()!=="granted")throw new Error("Mitteilungen sind nicht erlaubt. Du kannst das in den iPhone-Einstellungen unter Mitteilungen bei KingStats ändern.");
+ async function ein(){if(NUR)throw new Error("Nur ansehen: Mitteilungen gehen hier nicht.");if(await Notification.requestPermission()!=="granted")throw new Error("Mitteilungen sind nicht erlaubt. Du kannst das in den iPhone-Einstellungen unter Mitteilungen bei KingStats ändern.");
   const w=await Promise.race([navigator.serviceWorker.ready,new Promise((_,x)=>setTimeout(()=>x(new Error("Das hat nicht geklappt. Schließ die App einmal und versuch es noch einmal.")),8000))]);
   const alt=await w.pushManager.getSubscription();if(alt)await alt.unsubscribe();
   const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign"]),j=await crypto.subtle.exportKey("jwk",k.privateKey),pub=new Uint8Array(await crypto.subtle.exportKey("raw",k.publicKey));
