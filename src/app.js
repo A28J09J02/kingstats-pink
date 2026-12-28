@@ -527,7 +527,7 @@ const A={
  art(k){S.art=k;save();mal();profil2()}};
 function profil2(){const y=$("sheet").scrollTop;profil();$("sheet").scrollTop=y}
 function mal(){document.documentElement.dataset.look=S.look;save();$("tabs").style.display=S.sz==="neu"?"none":"";
- $("main").innerHTML=S.sz==="neu"?`<div class="neu"><h1>Willkommen</h1><p class="m">Ein paar Angaben, daraus entstehen dein Tagesziel und dein Plan.</p>${form("neu","Los geht’s")}${DB.an()?`<p class="m s" style="margin-top:14px">${stText()}</p>`:`<button class="btn l" data-a="zugang" style="margin-top:10px">Ich habe schon Daten: Zugang eintragen</button>`}</div>`:{heute,training,gesund}[tab]();if(S.sz==="neu")zielPruef("neu");
+ $("main").innerHTML=S.sz==="neu"?`<div class="neu"><h1>Willkommen</h1><p class="m">Ein paar Angaben, daraus entstehen dein Tagesziel und dein Plan.</p>${form("neu","Los geht’s")}${DB.an()?`<p class="m s" style="margin-top:14px">${stText()}</p><button class="btn l" data-a="trennen" style="margin-top:10px">Verbindung auf diesem iPhone trennen</button>`:`<button class="btn l" data-a="zugang" style="margin-top:10px">Ich habe schon Daten: Zugang eintragen</button>`}</div>`:{heute,training,gesund}[tab]();if(S.sz==="neu")zielPruef("neu");
  $("tabs").innerHTML=[["heute","heute","Heute"],["training","fuss","Training"],["gesund","herz","Gesundheit"]].map(([k,i,n])=>`<button data-a="tab:${k}" ${tab===k?'aria-current="page"':""}>${I(i)}${n}</button>`).join("")}
 /* Ziehen: Maus sofort, Finger nach kurzem Halten (sonst scrollt die Seite) */
 let zg=null,gezogen=0;

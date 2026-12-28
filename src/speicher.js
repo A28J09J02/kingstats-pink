@@ -29,10 +29,13 @@ const DB=(()=>{
  const roh=async p=>{const r=await gh(p,{roh:1});if(r.status===404)return null;if(!r.ok)throw new Error("GitHub "+r.status);return r.text()};
  const loesche=(p,sha,msg)=>gh(p,{method:"DELETE",body:JSON.stringify({message:msg,sha})});
  let warte=[];/* fremde Stände, die erst übernommen werden, wenn kein Fenster offen ist */
- function misch(j){let n=0;if((j.reset||0)>reset){reset=j.reset;LS.set("reset",reset);for(const k in D)if(D[k][0]<=reset){delete D[k];n++}}
+ function misch(j){let n=0;if((j.reset||0)>reset){reset=j.reset;LS.set("reset",reset);
+   /* Gerät war noch nie verbunden: seine Einträge gehören nicht zum gelöschten Stand und bleiben */
+   if(LS.get("erst",0)){for(const k in D)if(D[k][0]<=reset){D[k]=[reset+1,D[k][1]];offen[datei(k)]=(offen[datei(k)]||0)+1;n++}bald()}
+   for(const k in D)if(D[k][0]<=reset){delete D[k];n++}}
   for(const k in j.d||{}){const x=j.d[k];if(x[0]>reset&&(!D[k]||x[0]>D[k][0])){D[k]=x;n++}}return n}
  let nz=0;/* neue Health-Werte warten auf den Neuaufbau */
- function nimm(){if(!warte.length&&!nz||!frei())return;let n=nz;nz=0;for(const j of warte)n+=misch(j);warte=[];if(n){sichern();beiNeu()}}
+ function nimm(){if(!warte.length&&!nz||!frei())return;let n=nz;nz=0;for(const j of warte)n+=misch(j);if(warte.length)LS.del("erst");warte=[];if(n){sichern();beiNeu()}}
  async function schreibe(f){for(let i=0;i<4;i++){const alt=await gh(`daten/${f}.json`),j=alt.status===404?null:alt.ok?await alt.json():null;if(!alt.ok&&alt.status!==404)throw new Error("GitHub "+alt.status);
    const R=j?JSON.parse(j.content?b64d(j.content):await roh(`daten/${f}.json`)):{d:{}};
    const v=offen[f]||0,rs=Math.max(reset,R.reset||0),o={};for(const[k,x]of Object.entries(R.d||{}))if(x[0]>rs)o[k]=x;for(const k in D)if(datei(k)===f&&D[k][0]>rs&&(!o[k]||D[k][0]>o[k][0]))o[k]=D[k];
@@ -67,7 +70,7 @@ const DB=(()=>{
   finally{laeuft=false}}
  async function verbinde(t){const alt=token;token=t.trim();try{const r=await fetch("https://api.github.com/repos/"+REPO,{cache:"no-store",headers:{Authorization:"Bearer "+token}});
    if(!r.ok)throw new Error(r.status===401?"Der Schlüssel ist ungültig. Bitte noch einmal ganz kopieren.":r.status===404||r.status===403?"Der Schlüssel darf nicht auf kingstats-pink-daten zugreifen.":"GitHub antwortet mit "+r.status+".");
-   const j=await r.json();if(!j.private)throw new Error("Das Daten-Repo ist öffentlich. Bitte erst auf privat stellen.");LS.set("token",token);for(const k in D)offen[datei(k)]=offen[datei(k)]||1;st.art="";return true}
+   const j=await r.json();if(!j.private)throw new Error("Das Daten-Repo ist öffentlich. Bitte erst auf privat stellen.");LS.set("token",token);if(!reset&&!Object.keys(shas).length)LS.set("erst",1);for(const k in D)offen[datei(k)]=offen[datei(k)]||1;st.art="";return true}
   catch(e){token=alt;throw e instanceof TypeError?new Error("Keine Verbindung zu GitHub."):e}}
  /* Nächte aus einer älteren Fassung um Uhrzeiten und Verlauf ergänzen, solange der eingelesene Text noch da ist */
  function nachlesen(){const R=D.roh&&D.roh[1];if(!R||!R.text||R.text.length>=2e4)return;const E=HEALTH.lies(R.text);let n=0;for(const d in E.tage){const a=(D["h:"+d]||[])[1],b=E.tage[d].sl;if(a&&a.sl&&a.sl.von==null&&b&&setze("h:"+d,{...a,sl:b}))n++}if(n){sichern();bald()}}
